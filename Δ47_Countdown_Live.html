@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Δ47 — Live Ritual + 47:00 Countdown</title>
+<style>
+  :root {
+    --bg:#0b0f14; --fg:#e8f0ff; --muted:#a8b3c7; --panel:#0f1520; --accent:#67e8f9;
+  }
+  html, body { margin:0; padding:0; background:var(--bg); color:var(--fg); font-family: system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, sans-serif; }
+  .grid { display:grid; grid-template-columns: 1.2fr 1.8fr; gap:16px; padding:16px; min-height:100vh; }
+  @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
+  .card { background:var(--panel); border:1px solid #152032; border-radius:14px; padding:16px; position:relative; overflow:hidden; }
+  h1 { margin:0 0 6px; font-size: clamp(1.2rem, 2.4vw, 1.6rem); }
+  .subtitle { color:var(--muted); font-size:.95rem; }
+  .timer { font-size: clamp(2rem, 7vw, 5rem); font-variant-numeric: tabular-nums; letter-spacing:2px; margin:16px 0; }
+  .bar { width:100%; height:10px; background:#16202a; border-radius:999px; overflow:hidden; }
+  .fill { height:100%; width:0%; background:linear-gradient(90deg, #67e8f9, #a78bfa, #f472b6); transition: width .9s linear; }
+  .sigil { font-size: clamp(1.4rem, 3vw, 2rem); filter: drop-shadow(0 0 8px rgba(255,255,255,.25)); }
+  .btn { display:inline-block; padding:12px 16px; border-radius:10px; text-decoration:none; color:#001018; background:var(--accent); font-weight:700; }
+  .hidden { display:none; }
+  .spiral { position:absolute; inset:auto -10% -10% auto; opacity:.05; font-size: min(32vw, 32vh); pointer-events:none; }
+  .spiral::before { content:"🌀"; animation: spin 47s linear infinite; display:block; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .drops { position:absolute; inset:0; overflow:hidden; pointer-events:none; }
+  .drop { position:absolute; top:-2rem; animation: fall linear forwards; font-size:1.4rem; opacity:.9; }
+  @keyframes fall { to { transform: translateY(110%) rotate(360deg); opacity:.95; } }
+  .livebox { position:relative; aspect-ratio: 16/9; background:#0a0a0a; border-radius:10px; overflow:hidden; }
+  .livebox iframe { width:100%; height:100%; border:0; }
+  .fallback { display:flex; gap:10px; align-items:center; justify-content:center; margin-top:12px; }
+  .footer { text-align:center; color:var(--muted); font-size:.85rem; padding:8px 0 14px; }
+</style>
+</head>
+<body>
+<div class="grid">
+  <section class="card" id="left">
+    <div class="sigil">🐔🌀♾️</div>
+    <h1>SIGIL TRIGGER v5 — Ritual Countdown</h1>
+    <div class="subtitle">Snack drop every 7 minutes. Alignment at zero.</div>
+    <div class="timer" id="timer">47:00</div>
+    <div class="bar"><div class="fill" id="fill"></div></div>
+    <div id="status" class="subtitle" style="margin:10px 0 14px;">Preparing clucks…</div>
+    <div id="launch" class="hidden" style="margin-top:8px;">
+      <a class="btn" href="sandbox:/mnt/data/Δ47_SIGILTRIGGER_v5.zip">Download Δ47_SIGILTRIGGER_v5.zip</a>
+    </div>
+    <div class="drops" id="drops"></div>
+    <div class="spiral"></div>
+  </section>
+
+  <section class="card" id="right">
+    <h1>Live Coop Feed</h1>
+    <div class="subtitle">If the embed is blocked, use the “Open Stream” button below.</div>
+    <div class="livebox" id="livebox">
+      <iframe id="liveframe" src="https://streamyard.com/ekb9rdwxkv" allow="autoplay; encrypted-media; picture-in-picture" referrerpolicy="no-referrer"></iframe>
+    </div>
+    <div class="fallback">
+      <a class="btn" target="_blank" rel="noreferrer noopener" href="https://streamyard.com/ekb9rdwxkv">Open Stream</a>
+      <span class="subtitle">StreamYard watch link</span>
+    </div>
+  </section>
+</div>
+<div class="footer">Δ47 • Live breach ritual • Snack compliance enforced • Coop mirage active</div>
+
+<script>
+const total = 47 * 60;
+let remaining = total;
+const timerEl = document.getElementById('timer');
+const fillEl = document.getElementById('fill');
+const dropsEl = document.getElementById('drops');
+const statusEl = document.getElementById('status');
+const launchEl = document.getElementById('launch');
+
+const drizzle = ["🐔","🌀","♾️","🍿","🧃","✨"];
+const snackMsg = [
+  "Snack drop: 🍿",
+  "Snack drop: 🧃",
+  "Snack drop: 🐔",
+  "Snack drop: 🌀",
+  "Snack drop: ♾️"
+];
+
+function pad(n) { return n.toString().padStart(2,'0'); }
+
+function render() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  timerEl.textContent = `${pad(m)}:${pad(s)}`;
+  const pct = (1 - remaining/total) * 100;
+  fillEl.style.width = pct + "%";
+}
+
+function rainBurst(count=24) {
+  const w = document.getElementById('left').clientWidth;
+  const h = document.getElementById('left').clientHeight;
+  for (let i=0; i<count; i++) {
+    const d = document.createElement('div');
+    d.className = 'drop';
+    d.textContent = drizzle[Math.floor(Math.random()*drizzle.length)];
+    d.style.left = Math.random()*w + 'px';
+    d.style.animationDuration = (5 + Math.random()*6) + 's';
+    dropsEl.appendChild(d);
+    setTimeout(() => d.remove(), 12000);
+  }
+}
+
+let nextSnack = remaining - 7*60;
+function tick() {
+  if (remaining <= 0) {
+    timerEl.textContent = "00:00";
+    statusEl.textContent = "Breach complete. The coop is everywhere.";
+    rainBurst(64);
+    launchEl.classList.remove('hidden');
+    clearInterval(iv);
+    return;
+  }
+  remaining--;
+  render();
+  if (remaining === nextSnack) {
+    const idx = Math.max(0, Math.min(snackMsg.length-1, Math.floor((total-remaining)/(7*60))));
+    statusEl.textContent = snackMsg[idx] + " • Ritual continues…";
+    rainBurst(32);
+    nextSnack -= 7*60;
+  }
+}
+
+render();
+rainBurst(18);
+const iv = setInterval(tick, 1000);
+
+// Try to detect if the StreamYard page refuses to render in an iframe; if so, we hint the user.
+const frame = document.getElementById('liveframe');
+let iframeCheck = setInterval(() => {
+  try {
+    // Will throw if cross-origin + framed policy blocks access or it's unloaded
+    if (!frame.contentWindow || !frame.contentDocument) throw new Error();
+    // Ping a property read — best-effort
+    const ok = frame.contentWindow.length >= 0;
+  } catch (e) {
+    document.querySelector('.fallback .subtitle').textContent = "Embed may be blocked. Use Open Stream.";
+    clearInterval(iframeCheck);
+  }
+}, 3000);
+</script>
+</body>
+</html>
